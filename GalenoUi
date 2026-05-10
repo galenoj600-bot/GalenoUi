@@ -1,0 +1,281 @@
+-- =============================================
+-- MiGalonUI - Library Profesional
+-- =============================================
+
+local UI = {}
+UI.__index = UI
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local TAB_NORMAL = Color3.fromRGB(32, 32, 34)
+local TAB_SELECTED_BG = Color3.fromRGB(60, 110, 200)
+local TAB_LINE = Color3.fromRGB(0, 120, 255)
+local BACKGROUND = Color3.fromRGB(24, 24, 26)
+local TEXT_COLOR = Color3.fromRGB(235, 235, 235)
+
+-- ==================== CREAR GUI ====================
+function UI:Create()
+    local self = setmetatable({}, UI)
+
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "MiGalonHub"
+    gui.ResetOnSpawn = false
+    gui.Parent = player:WaitForChild("PlayerGui")
+
+    -- Main Frame
+    self.Main = Instance.new("Frame")
+    self.Main.Size = UDim2.new(0, 420, 0, 260)
+    self.Main.Position = UDim2.new(0.5, -210, 0.5, -130)
+    self.Main.BackgroundColor3 = BACKGROUND
+    self.Main.BorderSizePixel = 0
+    self.Main.Active = true
+    self.Main.Draggable = true
+    self.Main.Parent = gui
+
+    Instance.new("UICorner", self.Main).CornerRadius = UDim.new(0, 10)
+
+    -- Header
+    local header = Instance.new("Frame")
+    header.Size = UDim2.new(1, 0, 0, 38)
+    header.BackgroundColor3 = Color3.fromRGB(28, 28, 30)
+    header.BorderSizePixel = 0
+    header.Parent = self.Main
+    Instance.new("UICorner", header).CornerRadius = UDim.new(0, 10)
+
+    -- Title
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, -40, 1, 0)
+    title.Position = UDim2.new(0, 34, 0, 0)
+    title.BackgroundTransparency = 1
+    title.Text = "MiGalon Hub"
+    title.Font = Enum.Font.GothamBold
+    title.TextSize = 16
+    title.TextColor3 = TEXT_COLOR
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.Parent = header
+
+    -- Minimize Button
+    self.MinimizeBtn = Instance.new("TextButton")
+    self.MinimizeBtn.Size = UDim2.new(0, 32, 0, 26)
+    self.MinimizeBtn.Position = UDim2.new(1, -36, 0, 6)
+    self.MinimizeBtn.Text = "-"
+    self.MinimizeBtn.Font = Enum.Font.GothamBold
+    self.MinimizeBtn.TextSize = 18
+    self.MinimizeBtn.TextColor3 = TEXT_COLOR
+    self.MinimizeBtn.BackgroundColor3 = TAB_NORMAL
+    self.MinimizeBtn.BorderSizePixel = 0
+    self.MinimizeBtn.Parent = header
+    Instance.new("UICorner", self.MinimizeBtn).CornerRadius = UDim.new(0, 6)
+
+    -- Sidebar
+    self.Sidebar = Instance.new("ScrollingFrame")
+    self.Sidebar.Size = UDim2.new(0, 130, 1, -38)
+    self.Sidebar.Position = UDim2.new(0, 0, 0, 38)
+    self.Sidebar.BackgroundColor3 = Color3.fromRGB(26, 26, 28)
+    self.Sidebar.BorderSizePixel = 0
+    self.Sidebar.ScrollBarThickness = 3
+    self.Sidebar.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    self.Sidebar.Parent = self.Main
+
+    local list = Instance.new("UIListLayout")
+    list.Padding = UDim.new(0, 4)
+    list.Parent = self.Sidebar
+
+    local pad = Instance.new("UIPadding")
+    pad.PaddingTop = UDim.new(0, 6)
+    pad.PaddingLeft = UDim.new(0, 6)
+    pad.PaddingRight = UDim.new(0, 6)
+    pad.Parent = self.Sidebar
+
+    -- Content Area
+    self.Content = Instance.new("Frame")
+    self.Content.Size = UDim2.new(1, -140, 1, -48)
+    self.Content.Position = UDim2.new(0, 135, 0, 43)
+    self.Content.BackgroundColor3 = Color3.fromRGB(20, 20, 22)
+    self.Content.BorderSizePixel = 0
+    self.Content.Parent = self.Main
+    Instance.new("UICorner", self.Content).CornerRadius = UDim.new(0, 10)
+
+    self.Tabs = {}
+    self.CurrentTab = nil
+    self.Minimized = false
+    self.OriginalSize = self.Main.Size
+
+    self:SetupMinimize()
+    return self
+end
+
+-- ==================== MINIMIZAR ====================
+function UI:SetupMinimize()
+    self.MinimizeBtn.MouseButton1Click:Connect(function()
+        self.Minimized = not self.Minimized
+        if self.Minimized then
+            self.Sidebar.Visible = false
+            self.Content.Visible = false
+            self.Main.Size = UDim2.new(0, 420, 0, 38)
+            self.MinimizeBtn.Text = "+"
+        else
+            self.Sidebar.Visible = true
+            self.Content.Visible = true
+            self.Main.Size = self.OriginalSize
+            self.MinimizeBtn.Text = "-"
+        end
+    end)
+end
+
+-- ==================== CREAR TAB ====================
+function UI:CreateTab(name)
+    local button = Instance.new("Frame")
+    button.Size = UDim2.new(1, 0, 0, 30)
+    button.BackgroundColor3 = TAB_NORMAL
+    button.BorderSizePixel = 0
+    button.Parent = self.Sidebar
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 6)
+
+    local line = Instance.new("Frame")
+    line.Size = UDim2.new(0, 3, 1, 0)
+    line.BackgroundColor3 = TAB_LINE
+    line.Visible = false
+    line.Parent = button
+
+    local overlay = Instance.new("Frame")
+    overlay.Size = UDim2.new(1, 0, 1, 0)
+    overlay.BackgroundColor3 = TAB_SELECTED_BG
+    overlay.BackgroundTransparency = 0.75
+    overlay.Visible = false
+    overlay.Parent = button
+    Instance.new("UICorner", overlay).CornerRadius = UDim.new(0, 6)
+
+    local click = Instance.new("TextButton")
+    click.Size = UDim2.new(1, 0, 1, 0)
+    click.BackgroundTransparency = 1
+    click.Text = name
+    click.Font = Enum.Font.GothamBold
+    click.TextSize = 13
+    click.TextColor3 = TEXT_COLOR
+    click.TextXAlignment = Enum.TextXAlignment.Left
+    click.AutoButtonColor = false
+    click.Parent = button
+
+    local pad = Instance.new("UIPadding")
+    pad.PaddingLeft = UDim.new(0, 10)
+    pad.Parent = click
+
+    -- Tab Content
+    local tabFrame = Instance.new("ScrollingFrame")
+    tabFrame.Size = UDim2.new(1, -6, 1, -6)
+    tabFrame.BackgroundTransparency = 1
+    tabFrame.BorderSizePixel = 0
+    tabFrame.CanvasSize = UDim2.new(0,0,0,0)
+    tabFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    tabFrame.ScrollBarThickness = 4
+    tabFrame.ScrollBarImageColor3 = Color3.fromRGB(70, 70, 70)
+    tabFrame.Visible = false
+    tabFrame.Parent = self.Content
+
+    local layout = Instance.new("UIListLayout")
+    layout.Padding = UDim.new(0, 6)
+    layout.Parent = tabFrame
+
+    local contentPad = Instance.new("UIPadding")
+    contentPad.PaddingTop = UDim.new(0, 6)
+    contentPad.PaddingLeft = UDim.new(0, 6)
+    contentPad.PaddingRight = UDim.new(0, 6)
+    contentPad.Parent = tabFrame
+
+    self.Tabs[button] = {
+        Content = tabFrame,
+        Line = line,
+        Overlay = overlay
+    }
+
+    click.MouseButton1Click:Connect(function()
+        self:SwitchTab(button)
+    end)
+
+    -- Primer tab se abre automáticamente
+    if not self.CurrentTab then
+        self:SwitchTab(button)
+    end
+
+    return tabFrame
+end
+
+function UI:SwitchTab(tabButton)
+    for _, data in pairs(self.Tabs) do
+        data.Content.Visible = false
+        data.Line.Visible = false
+        data.Overlay.Visible = false
+    end
+
+    local data = self.Tabs[tabButton]
+    data.Content.Visible = true
+    data.Line.Visible = true
+    data.Overlay.Visible = true
+    self.CurrentTab = tabButton
+end
+
+-- ==================== ELEMENTOS ====================
+
+function UI:CreateButton(parent, text, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, 30)
+    btn.BackgroundColor3 = TAB_NORMAL
+    btn.BorderSizePixel = 0
+    btn.Text = text
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 14
+    btn.TextColor3 = TEXT_COLOR
+    btn.AutoButtonColor = false
+    btn.Parent = parent
+
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+
+    btn.MouseButton1Click:Connect(function()
+        if callback then callback() end
+    end)
+
+    return btn
+end
+
+function UI:CreateToggle(parent, text, default, callback)
+    local enabled = default or false
+
+    local holder = Instance.new("Frame")
+    holder.Size = UDim2.new(1, 0, 0, 30)
+    holder.BackgroundColor3 = TAB_NORMAL
+    holder.BorderSizePixel = 0
+    holder.Parent = parent
+    Instance.new("UICorner", holder).CornerRadius = UDim.new(0, 6)
+
+    local status = Instance.new("Frame")
+    status.Size = UDim2.new(0, 12, 0, 12)
+    status.Position = UDim2.new(0, 10, 0.5, -6)
+    status.BackgroundColor3 = enabled and Color3.fromRGB(0, 200, 0) or Color3.fromRGB(200, 0, 0)
+    status.BorderSizePixel = 0
+    status.Parent = holder
+    Instance.new("UICorner", status).CornerRadius = UDim.new(1, 0)
+
+    local label = Instance.new("TextButton")
+    label.Size = UDim2.new(1, -30, 1, 0)
+    label.Position = UDim2.new(0, 25, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.Font = Enum.Font.GothamBold
+    label.TextSize = 14
+    label.TextColor3 = TEXT_COLOR
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = holder
+
+    label.MouseButton1Click:Connect(function()
+        enabled = not enabled
+        status.BackgroundColor3 = enabled and Color3.fromRGB(0, 200, 0) or Color3.fromRGB(200, 0, 0)
+        if callback then callback(enabled) end
+    end)
+
+    return holder
+end
+
+-- ==================== RETORNAR ====================
+return UI
